@@ -214,8 +214,11 @@ class FormattedRecipe:
         self.description = recipe_data.get('description')
         self.is_sellable = recipe_data.get('isDish')
         photos = recipe_data.get('files', {}).get('photos', [])
-        self.menu_photo_url = get_menu_photo_url(photos, EntityMediaEnum.MENU_CAPTION.value)
         self.menu_alternative_photo_url = get_menu_photo_url(photos, EntityMediaEnum.MENU_ALTERNATIVE_CAPTION.value)
+        # Some recipes only have the alternative photo
+        self.menu_photo_url = (
+            get_menu_photo_url(photos, EntityMediaEnum.MENU_CAPTION.value) or self.menu_alternative_photo_url
+        )
         self.menu_modal_photo_url = get_menu_photo_url(photos, EntityMediaEnum.MENU_MODAL_CAPTION.value)
         self.nutrition = recipe_data.get('reconciledNutritionals', {})
         self.tags = get_recipe_category_tags(recipe_data.get('categoryValues', []))

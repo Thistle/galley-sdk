@@ -3,6 +3,7 @@ from galley.enums import DietaryFlagEnum, EntityMediaEnum, IngredientCategoryVal
 from tests.mock_responses.mock_menu_data import mock_menu
 from galley.common import DEFAULT_LOCATION, DEFAULT_MENU_TYPE
 from galley.formatted_queries import (
+    FormattedRecipe,
     ALLERGEN_LABELS,
     RecipeItem,
     format_title,
@@ -599,6 +600,21 @@ class TestGetMenuPhotoUrl(TestCase):
                     get_menu_photo_url(ordered_photos, EntityMediaEnum.MENU_ALTERNATIVE_CAPTION.value),
                     'alternative-url',
                 )
+
+
+class TestFormattedRecipePhotos(TestCase):
+    def test_menu_photo_falls_back_to_the_alternative(self):
+        menu = {'caption': 'menu', 'sourceUrl': 'menu-url'}
+        alternative = {'caption': 'menu_alternative', 'sourceUrl': 'alternative-url'}
+        for photos, menu_url, alternative_url in (
+            ([menu, alternative], 'menu-url', 'alternative-url'),
+            ([alternative], 'alternative-url', 'alternative-url'),
+            ([menu], 'menu-url', None),
+        ):
+            with self.subTest(photos=photos):
+                recipe = FormattedRecipe({'files': {'photos': photos}}).to_dict()
+                self.assertEqual(recipe['menuPhotoUrl'], menu_url)
+                self.assertEqual(recipe['menuAlternativePhotoUrl'], alternative_url)
 
 
 class TestGetFormattedRecipesData(TestCase):
