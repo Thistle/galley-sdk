@@ -94,9 +94,10 @@ class RecipeCategoryTagTypeEnum(Enum):
 
 class EntityMediaEnum(Enum):
     """
-    Enum for EntityMedia. <field name>: <field value>
+    Enum for EntityMedia. <field name>: <caption regex>
     """
-    MENU_CAPTION = 'menu'
+    MENU_CAPTION = 'menu(?!_alternative)'
+    MENU_ALTERNATIVE_CAPTION = 'menu_alternative'
     MENU_MODAL_CAPTION = 'modal'
     PLATE_CAPTION = 'plating'
     PLANOGRAM_CAPTION = 'plan'

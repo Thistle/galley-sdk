@@ -1,5 +1,5 @@
 from unittest import TestCase, mock
-from galley.enums import DietaryFlagEnum, IngredientCategoryValueEnum, RecipeCategoryTagTypeEnum
+from galley.enums import DietaryFlagEnum, EntityMediaEnum, IngredientCategoryValueEnum, RecipeCategoryTagTypeEnum
 from tests.mock_responses.mock_menu_data import mock_menu
 from galley.common import DEFAULT_LOCATION, DEFAULT_MENU_TYPE
 from galley.formatted_queries import (
@@ -10,6 +10,7 @@ from galley.formatted_queries import (
     calculate_servings,
     get_ingredient_name,
     get_formatted_menu_data,
+    get_menu_photo_url,
     get_recipe_category_tags,
     get_formatted_recipes_data,
     calculate_serving_size_weight,
@@ -81,6 +82,7 @@ def formatted_menu(date, onlySellableMenuItems=False):
             'recipeId': 'RECIPE1ABC',
             'recipeMealType': 'dinner',
             'recipeMenuPhotoUrl': 'https://cdn.filestackcontent.com/Recipe_1_Menu',
+            'recipeMenuAlternativePhotoUrl': None,
             'recipeMenuModalPhotoUrl': 'https://cdn.filestackcontent.com/Recipe_1_Menu_Modal',
             'recipeName': 'Test Recipe Name 1',
             'recipeProteinType': 'vegan',
@@ -97,6 +99,7 @@ def formatted_menu(date, onlySellableMenuItems=False):
             'recipeId': 'RECIPE2DEF',
             'recipeMealType': 'dinner',
             'recipeMenuPhotoUrl': 'https://cdn.filestackcontent.com/Recipe_2_Menu',
+            'recipeMenuAlternativePhotoUrl': None,
             'recipeMenuModalPhotoUrl': 'https://cdn.filestackcontent.com/Recipe_2_Menu_Modal',
             'recipeName': 'Test Recipe Name 2',
             'recipeProteinType': 'vegan',
@@ -113,6 +116,7 @@ def formatted_menu(date, onlySellableMenuItems=False):
             'recipeId': 'RECIPE3GHI',
             'recipeMealType': 'lunch',
             'recipeMenuPhotoUrl': 'https://cdn.filestackcontent.com/Recipe_3_Menu',
+            'recipeMenuAlternativePhotoUrl': None,
             'recipeMenuModalPhotoUrl': 'https://cdn.filestackcontent.com/Recipe_3_Menu_Modal',
             'recipeName': 'Test Recipe Name 3',
             'recipeProteinType': 'meat',
@@ -132,6 +136,7 @@ def formatted_menu(date, onlySellableMenuItems=False):
             'recipeId': 'RECIPE4JKL',
             'recipeMealType': '',
             'recipeMenuPhotoUrl': None,
+            'recipeMenuAlternativePhotoUrl': None,
             'recipeMenuModalPhotoUrl': None,
             'recipeName': 'Test Recipe Name 4',
             'recipeProteinType': '',
@@ -579,6 +584,23 @@ class TestGetRecipeCategoryTags(TestCase):
         self.assertEqual(result, expected_result)
 
 
+class TestGetMenuPhotoUrl(TestCase):
+    def test_menu_and_menu_alternative_photos_are_distinct_in_any_order(self):
+        photos = [
+            {'caption': 'menu_alternative', 'sourceUrl': 'alternative-url'},
+            {'caption': 'Menu', 'sourceUrl': 'menu-url'},
+        ]
+        for ordered_photos in (photos, photos[::-1]):
+            with self.subTest(photos=ordered_photos):
+                self.assertEqual(
+                    get_menu_photo_url(ordered_photos, EntityMediaEnum.MENU_CAPTION.value), 'menu-url'
+                )
+                self.assertEqual(
+                    get_menu_photo_url(ordered_photos, EntityMediaEnum.MENU_ALTERNATIVE_CAPTION.value),
+                    'alternative-url',
+                )
+
+
 class TestGetFormattedRecipesData(TestCase):
     @mock.patch('galley.queries.make_request_to_galley')
     def test_get_formatted_recipe_data_with_standalone_successful(self, mock_retrieval_method):
@@ -592,6 +614,7 @@ class TestGetFormattedRecipesData(TestCase):
                 'labelName': 'Vegan Meal Label',
                 'labels': LABELS,
                 'menuPhotoUrl': f'https://cdn.filestackcontent.com/MENU{SELLABLE_RECIPE_ID}',
+                'menuAlternativePhotoUrl': None,
                 'menuModalPhotoUrl': f'https://cdn.filestackcontent.com/MODAL{SELLABLE_RECIPE_ID}',
                 'nutrition': MOCK_RECONCILED_NUTRITIONALS,
                 'proteinType': 'vegan',
