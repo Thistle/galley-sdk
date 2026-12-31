@@ -213,8 +213,13 @@ class FormattedRecipe:
         self.notes = recipe_data.get('notes')
         self.description = recipe_data.get('description')
         self.is_sellable = recipe_data.get('isDish')
-        self.menu_photo_url = get_menu_photo_url(recipe_data.get('files', {}).get('photos', []), EntityMediaEnum.MENU_CAPTION.value)
-        self.menu_modal_photo_url = get_menu_photo_url(recipe_data.get('files', {}).get('photos', []), EntityMediaEnum.MENU_MODAL_CAPTION.value)
+        photos = recipe_data.get('files', {}).get('photos', [])
+        self.menu_alternative_photo_url = get_menu_photo_url(photos, EntityMediaEnum.MENU_ALTERNATIVE_CAPTION.value)
+        # Some recipes only have the alternative photo
+        self.menu_photo_url = (
+            get_menu_photo_url(photos, EntityMediaEnum.MENU_CAPTION.value) or self.menu_alternative_photo_url
+        )
+        self.menu_modal_photo_url = get_menu_photo_url(photos, EntityMediaEnum.MENU_MODAL_CAPTION.value)
         self.nutrition = recipe_data.get('reconciledNutritionals', {})
         self.tags = get_recipe_category_tags(recipe_data.get('categoryValues', []))
         self.label_and_weights = get_recipe_label_and_weights(recipe_data.get('recipeItems', []))
@@ -232,6 +237,7 @@ class FormattedRecipe:
             'notes': self.notes,
             'description': self.description,
             'menuPhotoUrl': self.menu_photo_url,
+            'menuAlternativePhotoUrl': self.menu_alternative_photo_url,
             'menuModalPhotoUrl': self.menu_modal_photo_url,
             'nutrition': self.nutrition,
             'allergens': self.allergens,
@@ -541,6 +547,7 @@ def get_formatted_menu_data(
                 'recipeId': menu_item.get('recipeId'),
                 'recipeMealType': formatted_recipe_dict.get('mealType', ''),
                 'recipeMenuPhotoUrl': formatted_recipe_dict.get('menuPhotoUrl', ''),
+                'recipeMenuAlternativePhotoUrl': formatted_recipe_dict.get('menuAlternativePhotoUrl', ''),
                 'recipeMenuModalPhotoUrl': formatted_recipe_dict.get('menuModalPhotoUrl', ''),
                 'recipeName': formatted_recipe_dict.get('externalName', ''),
                 'recipeProteinType': formatted_recipe_dict.get('proteinType', ''),
